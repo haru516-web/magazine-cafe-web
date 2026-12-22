@@ -1,0 +1,7 @@
+body { background: #fcfbf8; }
+.bar2 { position: sticky; top: 0; z-index: 1; background: var(--g); color: var(--k); display: flex; justify-content: space-between; align-items: center; padding: 10px var(--pad); font-weight: 700; font-size: 15px; } .bar2 a { color: inherit; } .bar2 button { font: inherit; background: none; color: inherit; border: 2px solid; padding: 4px 12px; cursor: pointer; }
+main { max-width: 680px; margin: 0 auto; padding: clamp(28px, 6vw, 64px) var(--pad) 90px; }
+#cover { width: min(320px, 70vw); margin: 0 auto clamp(36px, 6vw, 64px); box-shadow: 0 2px 3px #0004, 0 24px 50px #0004; }
+#text { font: 500 var(--size, 18px)/2.05 var(--min); } #text h1 { font-size: 1.8em; margin: 0 0 1em; padding: 0; } #text p { text-indent: 1em; margin-bottom: .5em; } #text .lead { text-indent: 0; font-weight: 800; margin-bottom: 1.8em; }
+.gate { border-top: 4px solid var(--ink); margin-top: 48px; padding-top: 24px; } .gate h2, .others h2 { font-size: 26px; margin-bottom: 10px; } .btns { margin-top: 18px; }
+.others { margin-top: 72px; } #others { list-style: none; padding: 0; margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px; } #others canvas { width: 100%; box-shadow: 0 6px 18px #0003; }

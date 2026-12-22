@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1時間ごとに雑誌が生まれる喫茶店で、席と飲みものを選んで、最新号を読む。自分の席は、表紙みたいな写真にして残せます。">
+<meta property="og:title" content="自分の席をつくる｜一時間ごとに雑誌が生まれる喫茶店">
+<meta property="og:description" content="どの席で、何を飲みながら読む？ あなたの席が、雑誌の表紙になります。">
+<meta property="og:image" content="https://haru516-web.github.io/magazine-cafe-web/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<title>自分の席をつくる｜一時間ごとに雑誌が生まれる喫茶店</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="visit.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<script>{ const h = new URLSearchParams(location.search).get("h"), c = { 10: ["#f4c21f", "#1b1712"], 11: ["#2468ad", "#ffffff"], 12: ["#e2432b", "#ffffff"], 13: ["#17405a", "#e6f3f8"], 14: ["#f5a9b8", "#2b1220"], 15: ["#0e8576", "#ffffff"], 16: ["#b9a4e3", "#251347"], 17: ["#ef7d22", "#261007"], 18: ["#bf2440", "#ffeadb"], 19: ["#3b2b70", "#f7ebff"], 20: ["#11131f", "#f4e9c8"] }, n = new Date().getHours(), q = c[h] ?? c[n] ?? c[14]; document.documentElement.style.setProperty("--dg", q[0]); document.documentElement.style.setProperty("--dk", q[1]); }</script>
+<main id="stage">
+  <div class="loading"><i class="leaf"></i><i class="leaf"></i><div><p>お店を開けています…</p><div class="bar"><i></i></div></div></div>
+  <a class="back" href="index.html">トップへ戻る</a>
+  <div class="hud"><b id="clock"></b><span id="have"></span></div>
+  <button type="button" id="soundBtn"></button><button type="button" id="musicBtn"></button><button type="button" id="lensBtn" aria-expanded="false" aria-controls="lensBox"></button><div id="lensBox" hidden role="group" aria-label="カメラのフィルター"></div><b id="stamp" hidden aria-hidden="true"></b>
+  <section id="desk" hidden aria-label="席を整える">
+    <div class="acts"><button type="button" id="shoot">写真を撮る</button><button type="button" id="go">この席で過ごす</button></div>
+  </section>
+  <canvas id="frame" aria-hidden="true"></canvas>
+  <section id="camera" hidden aria-label="席の写真を撮る">
+    <h2>あなたの席が、表紙になります。</h2>
+    <fieldset><legend>見る向き（なぞって動かせます）</legend><div class="row" id="angles"></div></fieldset>
+    <label class="zoom">寄る<input id="zoom" type="range" min="0.55" max="1.4" step="0.01" value="1">引く</label>
+    <fieldset><legend>カメラのフィルター</legend><div class="row" id="lenses"></div></fieldset>
+    <fieldset><legend>何時号にする？</legend><div class="row" id="colors"></div></fieldset>
+    <label class="field">表紙のことば<input id="line" type="text" maxlength="24" autocomplete="off"></label>
+    <fieldset><legend>画像の形</legend><div class="row" id="formats"></div></fieldset>
+    <div class="acts"><button type="button" id="closeCamera">席に戻る</button><button type="button" id="take">撮る</button></div>
+  </section>
+  <dialog id="shot" aria-label="撮った写真">
+    <img id="shotImg" alt="">
+    <div><p id="shotNote"></p>
+      <div class="acts"><button type="button" id="send">送る</button><a id="save">画像を保存</a><button type="button" id="toX">Xに投稿</button><button type="button" id="again" class="sub">撮りなおす</button></div>
+    </div>
+  </dialog>
+  <div id="panel" hidden aria-live="polite"></div>
+</main>
+<script type="module" src="visit.js"></script>
+</body>
+</html>

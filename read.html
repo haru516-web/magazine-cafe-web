@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雑誌を読む｜一時間ごとに雑誌が生まれる喫茶店</title>
+<meta name="description" content="1時間ごとに生まれる雑誌の冒頭を、無料で試し読みできます。">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="read.css">
+</head>
+<body>
+<header class="bar2"><a href="index.html">トップへ戻る</a><button type="button" id="size">文字を大きく</button></header>
+<button type="button" id="sound"></button>
+<main>
+  <canvas id="cover" width="840" height="1188" role="img"></canvas>
+  <article id="text"></article>
+  <section class="gate"><h2>試し読みは、ここまでです。</h2><p id="note"></p>
+    <div class="btns"><a id="seat">この号を、店の席で読む</a></div></section>
+  <section class="others"><h2>ほかの時間の号</h2><ul id="others"></ul></section>
+</main>
+<script type="module" src="read.js"></script>
+</body>
+</html>
