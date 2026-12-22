@@ -11,6 +11,7 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { filterMaterial } from './filters.js';
 import { MAGAZINE, ISSUES } from './config.js';
 import { drawCover, drawArt } from './covers.js';
+import { LITE, asset } from './lite.js';
 
 const $ = (s) => document.querySelector(s), K = 5; // K は 3d/export.py と同じ値
 const VIEWS = {
@@ -30,13 +31,16 @@ export async function start({ setIssue, onIssue, first, date, game }) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.3;
   stage.prepend(renderer.domElement);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.05, 80);
+  if (LITE) { // ページを離れたら描画のメモリをすぐ返す。「戻る」で戻ってきたら読み込み直す
+    addEventListener('pagehide', () => { renderer.setAnimationLoop(null); renderer.forceContextLoss(); }); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  }
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.05, 80), freed = new Set();
 
   // 読み込み（受け取った量で進み具合を出す）
-  const draco = new DRACOLoader().setDecoderPath('./vendor/draco/'), gl = new GLTFLoader().setDRACOLoader(draco), got = {};
+  const draco = new DRACOLoader().setDecoderPath('./vendor/draco/').setWorkerLimit(LITE ? 2 : 4), gl = new GLTFLoader().setDRACOLoader(draco), got = {};
   const files = { cafe: 'cafe.glb', staff: 'staff.glb', A: 'light_A.webp', B: 'light_B.webp', C: 'light_C.webp' }, size = {};
   const prog = () => { const v = Object.values(got).reduce((a, b) => a + b, 0), n = Object.values(size).reduce((a, b) => a + b, 0); if (Object.keys(size).length === 5) $('.bar i').style.width = Math.min(100, (v / n) * 100) + '%'; };
-  const buf = async (k) => { const r = await fetch('./assets/' + files[k]); if (!r.ok) throw Error(files[k]); size[k] = +r.headers.get('content-length') || 1; const rd = r.body.getReader(), out = []; got[k] = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; out.push(value); got[k] += value.length; prog(); } return new Blob(out); };
+  const buf = async (k) => { const r = await fetch(asset(files[k])); if (!r.ok) throw Error(files[k]); size[k] = +r.headers.get('content-length') || 1; const rd = r.body.getReader(), out = []; got[k] = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; out.push(value); got[k] += value.length; prog(); } return new Blob(out); };
   const lm = async (k) => { const b = await createImageBitmap(await buf(k), { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(b); t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; };
   const glb = async (k) => gl.parseAsync(await (await buf(k)).arrayBuffer(), './assets/');
   const [cafe, staffG, A, B, C] = await Promise.all([glb('cafe'), glb('staff'), lm('A'), lm('B'), lm('C')]), LM = { A, B, C };
@@ -253,5 +257,10 @@ export async function start({ setIssue, onIssue, first, date, game }) {
     paint(dt); act?.overlay?.();
     n++; if (n > 0 && raw > 0.024) slow++; if (n === 60) { const pr = renderer.getPixelRatio(); if (slow > 40 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.25)); resize(); } n = slow = 0; } // 重い環境では少しずつ解像度を下げる
   });
+  if (LITE) { // 画像を描画側へ渡し終えたら、手もとの元画像と解凍の作業場を手放す
+    scene.traverse((o) => { for (const m of [].concat(o.material ?? [])) for (const t of Object.values(m)) if (t?.isTexture && t.image instanceof ImageBitmap) { renderer.initTexture(t); freed.add(t.image); } });
+    freed.forEach((b) => b.close()); freed.clear(); renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); // 元画像がないので、描画が途切れたら読み込み直す
+    draco.dispose(); gl.setDRACOLoader(new DRACOLoader().setDecoderPath('./vendor/draco/').setWorkerLimit(1));
+  }
   stage.classList.add('ready'); window.__cafe = { state: () => ({ mode, pos: pos.toArray().map((v) => +v.toFixed(2)), yaw: +yaw.toFixed(2), pitch: +pitch.toFixed(2), az: +az.toFixed(2), dist: +dist.toFixed(1), fly: !!fly }), mirror, mcam, ma, floor, place, renderer, scene, camera, set: (v) => { t = v; }, stop: () => { playing = false; label(); } };
 }

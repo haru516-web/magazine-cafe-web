@@ -1,4 +1,5 @@
 // 店の外の通り。形と光は 3d/street.py で作って焼き付け、空・雨・ぬれた路面はその場で描く。
+import { asset } from './lite.js';
 import * as THREE from 'three';
 import { drawCover } from './covers.js';
 import { pave, paved } from './pave.js';
@@ -16,7 +17,7 @@ const DROPS = `vec3 drops(vec2 p,float t){vec3 o=vec3(0.);
 `;
 
 // ダウンロードは、ページを開いたらすぐ始める
-export const fetchStreet = (rain) => ({ rain, glb: fetch('./assets/street.glb').then((r) => { if (!r.ok) throw Error('street.glb'); return r.arrayBuffer(); }), light: fetch(`./assets/street_${rain ? 'rain' : 'sun'}.webp`).then((r) => { if (!r.ok) throw Error('street light'); return r.blob(); }).then((b) => createImageBitmap(b, { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })) });
+export const fetchStreet = (rain) => ({ rain, glb: fetch(asset('street.glb')).then((r) => { if (!r.ok) throw Error('street.glb'); return r.arrayBuffer(); }), light: fetch(asset(`street_${rain ? 'rain' : 'sun'}.webp`)).then((r) => { if (!r.ok) throw Error('street light'); return r.blob(); }).then((b) => createImageBitmap(b, { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })) });
 
 function makeSky(rain) {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;${NOISE}
