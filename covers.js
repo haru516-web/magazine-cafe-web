@@ -1,4 +1,6 @@
 // 表紙を描く。3Dの棚とサイトの両方で使う。
+import { TITLE } from './title.js';
+import { MAGAZINE } from './config.js';
 const T = Math.PI * 2;
 // 100x100 の枠に描く挿絵。a=差し色 k=文字色 b=地の色
 const ART = {
@@ -38,8 +40,8 @@ export function drawCover(g, w, h, it, opt = {}) {
   g.fillText('時号', 6.5 + nw, 36.5);
   g.font = '700 4px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
   g.textAlign = 'right';
-  if (opt.name) g.fillText(opt.name, 94.5, 10);
-  if (opt.date) g.fillText(opt.date, 94.5, opt.name ? 15.5 : 10);
+  if (opt.date) g.fillText(opt.date, 94.5, opt.name ? 16.5 : 10);
+  if (opt.name) { g.font = `800 6.4px ${TITLE}`; g.fillText(opt.name, 94.8, 10.6); }
   g.save(); g.translate(16, 42); g.scale(0.68, 0.68); drawArt(g, it.h, it.c); g.restore();
   g.fillStyle = k; g.textAlign = 'left';
   g.font = '800 9.6px "Shippori Mincho B1", "Hiragino Mincho ProN", serif';
@@ -47,6 +49,6 @@ export function drawCover(g, w, h, it, opt = {}) {
   g.restore();
 }
 export const fontsReady = () => Promise.race([
-  Promise.all([document.fonts.load('400 40px "Dela Gothic One"', '0123456789時号'), document.fonts.load('800 20px "Shippori Mincho B1"', '会議雨の音'), document.fonts.load('700 10px "Zen Kaku Gothic New"', '月日')]),
+  Promise.all([document.fonts.load('400 40px "Dela Gothic One"', '0123456789時号'), document.fonts.load('800 20px "Shippori Mincho B1"', '会議雨の音'), document.fonts.load('700 10px "Zen Kaku Gothic New"', '月日'), document.fonts.load('800 80px "Kaisei Tokumin"', MAGAZINE.name)]),
   new Promise((r) => setTimeout(r, 3000)),
 ]);

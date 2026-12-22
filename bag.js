@@ -26,7 +26,7 @@ const copy = (c) => { const n = el('canvas', { width: c.width, height: c.height 
 export function createBag(o) {
   const slots = new Map(), hint = el('p', { className: 'hint' }), tags = el('div', { className: 'tags' }), inside = el('div', { className: 'inside' }), pocket = el('div', { className: 'pocket' }), tabs = el('div', { className: 'tabs' }), menu = el('div', { className: 'menu', hidden: true }), where = el('p', { className: 'where' });
   const bag = el('div', { className: 'bag' }, el('i', { className: 'handle' }), inside, el('div', { className: 'front' }, tabs, pocket));
-  o.root.prepend(where, hint, tags, bag); o.stage.append(menu); menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'メニュー');
+  o.root.prepend(where, hint, bag); o.stage.append(menu); menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'メニュー');
   hint.setAttribute('aria-live', 'polite');
   let tab = 0, picked = null, ware = false; const tabOf = (id) => (typeof id === 'number' ? 2 : goodOf(id).tab);
   const isOut = (id) => (typeof id === 'number' ? o.mine.mags.includes(id) : !!o.mine[id]);
@@ -40,7 +40,7 @@ export function createBag(o) {
   let busy = false;
   function take(id, from) { // 机へ出す
     if (busy) return; if (typeof id === 'number' && o.full()) { tell('雑誌は3冊まで出せます。どれかをバッグに戻してください。'); return; }
-    const s = slots.get(id); busy = true; s.b.classList.add('gone'); fly(s.pic, from ?? middle(s.pic), o.point(id), false, () => { busy = false; const had = o.mine.laptop, was = o.mine.open; const no = o.put(id, true); if (no) { picked = null; draw(); return tell(no); } picked = typeof id === 'number' ? null : id; draw(); tell(id === 'cord' ? 'パソコンに充電コードをさしました。席では、押すと抜きさしできます。' : id === 'laptop' && was ? '机がせまいので、ひらいていた雑誌をとじました。' : typeof id === 'number' ? '雑誌を出しました。机の雑誌を押すと、ひらいたりとじたりできます。' : had && !o.mine.laptop ? 'パソコンをしまいました。' : '形や色を選べます。もう一度押すと、バッグに戻ります。'); });
+    const s = slots.get(id); busy = true; s.b.classList.add('gone'); fly(s.pic, from ?? middle(s.pic), o.point(id), false, () => { busy = false; const had = o.mine.laptop, was = o.mine.open; const no = o.put(id, true); if (no) { picked = null; draw(); return tell(no); } picked = typeof id === 'number' ? null : id; draw(); tell(id === 'cord' ? 'パソコンに充電コードをさしました。席では、押すと抜きさしできます。' : id === 'laptop' && was ? '机がせまいので、ひらいていた雑誌をとじました。' : typeof id === 'number' ? '雑誌を出しました。机の雑誌を押すと、ひらいたりとじたりできます。' : had && !o.mine.laptop ? 'パソコンをしまいました。' : '形や色を選べます。'); });
   }
   function back(id) { if (busy) return; if (picked === id) picked = null; const s = slots.get(id); busy = true; const from = o.point(id); o.put(id, false); s.b.classList.add('gone'); fly(s.pic, from, middle(s.b), true, () => { busy = false; draw(); }); tell('バッグに戻しました。'); }
   // 机に出ている物を押したとき。はじめは色や形を選び、もう一度でしまう
@@ -87,19 +87,26 @@ export function createBag(o) {
     const list = [['はじめの色', g.def[2]], ...COLORS.filter(([, c]) => c !== g.def[2])]; row(g.cLabel ?? '色', [el('label', { className: 'own' }, own), ...list.map(([n, c]) => { const b = el('button', { type: 'button', className: 'sw', title: n, onclick: () => set({ c }) }); b.style.background = c; b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', l.c === c); return b; })]); return rows;
   }
 
+  // ノートとパソコンは、ひらくか閉じるかも選べる
+  function pages(id) {
+    const pc = id === 'laptop', now = pc ? !o.mine.lid : o.noteOpen(), name = pc ? 'パソコン' : 'ノート';
+    const n = el('div', { className: 'row' }, el('span', { textContent: '置き方' }), el('div', {}, ...[['ひらく', true], ['閉じる', false]].map(([t, on]) => { const q = tabBtn(t, now === on, () => { if (now === on) return; const no = pc ? o.setLid(!on) : o.setPage(on); draw(); tell(no || (on ? `${name}をひらきました。` : `${name}を閉じました。`)); }); q.className = 'word'; return q; })));
+    n.setAttribute('role', 'group'); n.setAttribute('aria-label', '置き方'); return n;
+  }
+
   function draw() {
     const m = o.mine; where.replaceChildren(el('b', { textContent: o.seat() }), icon(el('button', { type: 'button', className: 'small', onclick: o.standUp }), 'chair', '席を移る'));
     for (const [id, s] of slots) { const out = isOut(id); s.b.hidden = tabOf(id) !== tab; s.b.classList.toggle('on', id === picked); s.b.classList.remove('gone'); s.b.classList.toggle('out', out); s.b.setAttribute('aria-pressed', out); s.b.setAttribute('aria-label', `${s.name}を${!out ? '机に出す' : typeof id === 'number' || id === picked ? 'バッグに戻す' : '色や形を選ぶ'}`); s.b.lastChild.textContent = out ? (typeof id === 'number' || id === picked ? 'しまう' : '色や形') : s.name; }
     tabs.replaceChildren(...[['持ち物', 0], ['機械', 3], ['身だしなみ', 1], ['雑誌', 2]].map(([n, i]) => tabBtn(n, tab === i, () => { tab = i; if (picked && tabOf(picked) !== i) picked = null; inside.scrollLeft = 0; draw(); })));
     [...tags.children].filter((b) => b.className !== 'again').forEach((b, i) => b.setAttribute('aria-pressed', m.style === Object.keys(o.styles)[i]));
     if (picked && !isOut(picked)) picked = null; pocket.classList.toggle('looks', !!picked);
-    if (picked) { tabs.append(icon(el('button', { type: 'button', className: 'small done', onclick: () => { picked = null; draw(); tell('ほかの荷物も出せます。'); } }), 'yes', 'これにする')); const id = picked, keep = [...pocket.querySelectorAll('.row > div')].map((n) => n.scrollLeft), same = pocket.dataset.id === id; pocket.dataset.id = id; pocket.replaceChildren(...looks(id, (p, live) => { const no = o.setLook(id, p, live); if (no) tell(no); if (!live || no) draw(); })); if (same) pocket.querySelectorAll('.row > div').forEach((n, i) => (n.scrollLeft = keep[i] ?? 0)); return; }
-    pocket.dataset.id = ''; if (tab !== 2) return void pocket.replaceChildren(el('p', { textContent: '出した物は、形・柄・色を選べます。' }));
+    if (picked) { tabs.append(icon(el('button', { type: 'button', className: 'small done', onclick: () => { picked = null; draw(); tell('机の物は、なぞると好きな場所に動かせます。'); } }), 'yes', 'これにする')); const id = picked, keep = [...pocket.querySelectorAll('.row > div')].map((n) => n.scrollLeft), same = pocket.dataset.id === id; pocket.dataset.id = id; pocket.replaceChildren(...(id === 'note' || id === 'laptop' ? [pages(id)] : []), ...looks(id, (p, live) => { const no = o.setLook(id, p, live); if (no) tell(no); if (!live || no) draw(); })); if (same) pocket.querySelectorAll('.row > div').forEach((n, i) => (n.scrollLeft = keep[i] ?? 0)); return; }
+    pocket.dataset.id = ''; if (tab !== 2) return void pocket.replaceChildren(el('div', { className: 'sets' }, el('span', { textContent: 'まとめて出す' }), tags));
     const list = o.pile(); if (!list.length) return void pocket.replaceChildren(el('p', { textContent: '読みたい号を、3冊まで机に出せます。' }));
     pocket.replaceChildren(
       ...(list.length > 1 ? [el('div', {}, el('span', { textContent: 'いちばん上' }), ...list.map((i) => { const b = el('button', { type: 'button', className: 'tiny', onclick: () => o.setTop(i) }, copy(o.cover(i))); b.setAttribute('aria-pressed', i === o.top()); b.setAttribute('aria-label', `${o.issues[i].h}時号をいちばん上に置く`); return b; }))] : []),
       el('div', {}, icon(el('button', { type: 'button', className: 'small', onclick: () => o.setOpen(!m.open) }), m.open ? 'shutbook' : 'openbook', m.open ? '机の雑誌をとじる' : '机の雑誌をひらく')));
   }
-  tell('机の上は、まだ何もありません。バッグの荷物を押すか、机へ引っぱって出してください。');
+  tell('置きたい荷物を押すと、机に出ます。');
   return { get picked() { return picked; }, unpick() { if (picked) { picked = null; draw(); } }, menu, cover: (i) => copy(o.cover(i)), draw, back, touch, openMenu, tell, replacePic(id, pic) { const s = slots.get(id); s.pic.replaceWith(pic); s.pic = pic; } };
 }

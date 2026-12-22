@@ -1,7 +1,7 @@
-// 誌名が決まったら name に入れてください。サイトと画面上の表紙に出ます。
-export const MAGAZINE = { name: '', price: 500 };
+// 雑誌と店の名前。サイト、看板、表紙、写真に出ます。
+export const MAGAZINE = { name: '最後の砦', price: 500 };
 // SNSに出すハッシュタグ（# は付けない）と、公開したあとのサイトのURL
-export const HASHTAG = '毎時発行の喫茶店';
+export const HASHTAG = '喫茶最後の砦';
 export const SITE_URL = 'https://haru516-web.github.io/magazine-cafe-web/';
 
 // 1日11号の見本。mood=店の様子、topic=「一歩となり」の特集、lead=書き出し、c=[地, 文字, 差し色]。記事は articles.js

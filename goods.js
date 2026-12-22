@@ -150,7 +150,7 @@ const AXIS = { 柄: PATTERNS, ふた: ['金', '銀', '黒', '白', '木'], つ�
 export const SCREENS = ['夕やけ', '海', '夜', '森', '桜', '砂'];
 /* tab=バッグのどの仕切りか、at=机の上で置きたい所、r=置く向きの候補、fixed=置く場所が決まっている */
 export const GOODS = [
-  { id: 'laptop', name: 'パソコン', tab: 3, s: null, p: ['画面', SCREENS], def: [0, 0, '#c9cbce'], fixed: 1, view: { pitch: 0.35, yaw: 0.35 }, make: (l) => makeLaptop(l.c, l.p) },
+  { id: 'laptop', name: 'パソコン', tab: 3, s: null, p: ['画面', SCREENS], def: [0, 0, '#c9cbce'], fixed: 1, view: { pitch: 0.35, yaw: 0.35 }, make: (l, shut) => makeLaptop(l.c, l.p, shut) },
   { id: 'note', name: 'ノートとペン', tab: 0, s: ['ハードカバー', 'リング', '革の手帳'], p: ['柄', AXIS.柄], def: [0, 0, '#1f3a34'], at: [0.05, 0.13], r: [-0.05, -0.12, 1.45], make: (l, open) => makeNote(open, l, cloth) },
   { id: 'pencase', name: 'ペンケース', tab: 0, s: ['ふつう', '筒形', '缶', 'ペン立て'], p: ['柄', AXIS.柄], def: [0, 5, '#eba3b4'], at: [-0.05, -0.2], r: [0.08, 1.4, -0.6, 0.7], make: pencase },
   { id: 'wallet', name: '財布', tab: 0, s: ['二つ折り', '長財布', 'がま口'], p: ['柄', AXIS.柄], def: [0, 0, '#7a2230'], at: [0.16, 0.18], r: [0.2, 1.4, -0.4], make: wallet },

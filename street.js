@@ -1,5 +1,6 @@
 // 店の外の通り。形と光は 3d/street.py で作って焼き付け、空・雨・ぬれた路面はその場で描く。
 import { asset } from './lite.js';
+import { TITLE } from './title.js';
 import * as THREE from 'three';
 import { drawCover } from './covers.js';
 import { pave, paved } from './pave.js';
@@ -19,7 +20,7 @@ const DROPS = `vec3 drops(vec2 p,float t){vec3 o=vec3(0.);
 // ダウンロードは、ページを開いたらすぐ始める
 export const fetchStreet = (rain) => ({ rain, glb: fetch(asset('street.glb')).then((r) => { if (!r.ok) throw Error('street.glb'); return r.arrayBuffer(); }), light: fetch(asset(`street_${rain ? 'rain' : 'sun'}.webp`)).then((r) => { if (!r.ok) throw Error('street light'); return r.blob(); }).then((b) => createImageBitmap(b, { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })) });
 
-function makeSky(rain) {
+export function makeSky(rain) {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;${NOISE}
     void main(){vec3 v=normalize(d);float z=max(v.y,0.);vec2 p=v.xz/(z+.16);vec3 c;
     ${rain ? `float a=fbm(p*.9+fbm(p*.7)*.9),b=fbm(p*2.1+a*1.6);c=mix(vec3(.30,.335,.385),vec3(.15,.175,.215),smoothstep(0.,.75,z));c*=.72+.62*mix(a,b,.45);c=mix(c,vec3(.34,.37,.41),exp(-z*9.));`
@@ -75,7 +76,7 @@ export async function makeStreet({ files, gl, renderer, issue, name, date, floor
   for (const [o, n] of meshes) {
     o.geometry.applyMatrix4(o.matrixWorld); o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1);
     if (/^q_/.test(n)) {
-      const map = n === 'q_sign' ? tex(2688, 160, (c, w, h) => { c.fillStyle = '#f2d79a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 118px ${min}`; try { c.letterSpacing = '14px'; } catch {} c.fillText(name || '一時間ごとに、雑誌が生まれる喫茶店', w / 2, h / 2 + 4, w * 0.96); })
+      const map = n === 'q_sign' ? tex(2688, 160, (c, w, h) => { c.fillStyle = '#f2d79a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 140px ${TITLE}`; const L = [...name], k = 250; L.forEach((q, i) => c.fillText(q, w / 2 + (i - (L.length - 1) / 2) * k, h / 2 + 4)); })
         : n === 'q_plate' ? tex(340, 170, (c, w, h) => { c.fillStyle = '#f3e6cb'; c.fillRect(0, 0, w, h); c.strokeStyle = '#a3222f'; c.lineWidth = 6; c.strokeRect(14, 14, w - 28, h - 28); c.fillStyle = '#a3222f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 82px ${min}`; c.fillText('営業中', w / 2, h / 2 + 5); })
         : tex(600, 860, (c, w, h) => { c.fillStyle = '#1b2420'; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${0.012 * ((i * 7) % 3)})`; c.fillRect((i * 97) % w, (i * 211) % h, 90, 3); } c.fillStyle = '#f6ecd4'; c.textAlign = 'center'; c.font = `700 46px ${gothic}`; c.fillText('ただいまの号', w / 2, 82); c.save(); c.translate(110, 116); drawCover(c, 380, 537, issue, { date }); c.restore(); c.font = `800 52px ${min}`; c.fillText('いらっしゃいませ', w / 2, 750); });
       o.material = new THREE.MeshBasicMaterial({ map, transparent: n === 'q_sign', color: new THREE.Color(1, rain ? 0.9 : 0.93, rain ? 0.76 : 0.84).multiplyScalar(n === 'q_sign' ? (rain ? 0.95 : 0.8) : rain ? 0.42 : 0.62) });

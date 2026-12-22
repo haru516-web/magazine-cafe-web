@@ -1,30 +1,29 @@
-// 席の写真（表紙ふうの画像）と、SNSへの共有。
+// 席の写真（三分割の画像）と、SNSへの共有。
 import { MAGAZINE, HASHTAG, SITE_URL } from './config.js';
+import { drawTitle } from './title.js';
 
-const num = '"Dela Gothic One", "Hiragino Kaku Gothic StdN", sans-serif', min = '"Shippori Mincho B1", "Hiragino Mincho ProN", serif', gothic = '"Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
+const min = '"Shippori Mincho B1", "Hiragino Mincho ProN", serif', gothic = '"Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
 
-// 画像の形。top/bottom は写真の上端と下端（横幅を100とした長さ）
-export const FORMATS = {
-  story: { name: 'ストーリー', w: 1080, h: 1920, top: 53, bottom: 141, hour: [36, 47] },
-  post: { name: '投稿', w: 1080, h: 1350, top: 29, bottom: 101, hour: [27, 25] },
-};
+// 画像の形。上から、誌名・机の写真・店の外観の三分割。top/bottom は机の写真の上端と下端（横幅を100とした長さ）
+const third = (h) => ({ w: 1080, h, top: (h / 1080) * 100 / 3, bottom: (h / 1080) * 200 / 3 });
+export const FORMATS = { story: { name: 'ストーリー', ...third(1920), size: 20.5 }, post: { name: '投稿', ...third(1350), size: 15.5, up: 1.8 } };
+// 店の外の天気。写真は assets/sky/ にある
+export const SKIES = [['sun', '晴れ'], ['dusk', '夕焼け'], ['cloud', 'くもり'], ['rain', '雨'], ['snow', '雪']];
 
-// photo がないときは、写真の部分を透明に抜く（撮る前の枠として使う）
-export function drawPhotoCover(g, f, { it, photo, date, line, sub, stamp }) {
-  const F = FORMATS[f], [bg, ink] = it.c, u = F.w / 100, H = F.h / u;
+// photo がないときは、机の部分を透明に抜く（撮る前の枠として使う）。front は店の外観の写真
+export function drawPhotoCover(g, f, { it, photo, front, date, line, sub, stamp }) {
+  const F = FORMATS[f], [bg, ink] = it.c, u = F.w / 100, H = F.h / u, h = F.bottom - F.top, mid = F.top / 2 - (F.up ?? 0);
   g.save(); g.clearRect(0, 0, F.w, F.h); g.scale(u, u);
   g.fillStyle = bg; g.fillRect(0, 0, 100, F.top); g.fillRect(0, F.bottom, 100, H - F.bottom);
-  if (photo) g.drawImage(photo, 0, F.top, 100, F.bottom - F.top);
-  stamp?.(g, 0, F.top, 100, F.bottom - F.top);
-  g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  const [size, y] = F.hour; g.font = `400 ${size}px ${num}`; const w = g.measureText(it.h).width; g.fillText(it.h, 5, y); g.font = `400 ${size / 3}px ${num}`; g.fillText('時号', 7 + w, y);
-  g.textAlign = 'right'; g.font = `700 4px ${gothic}`; g.fillText(date, 94.5, y - size * 0.62); if (MAGAZINE.name) g.fillText(MAGAZINE.name, 94.5, y - size * 0.62 + 5.6);
-  // ことば。長いときは読点で2行に分ける
-  g.textAlign = 'left'; const big = f === 'story' ? 9.4 : 8.2; g.font = `800 ${big}px ${min}`;
-  const cut = line.indexOf('、') + 1, rows = f === 'story' && cut > 1 && cut < line.length && g.measureText(line).width > 74 ? [line.slice(0, cut), line.slice(cut)] : [line];
-  const y0 = F.bottom + big * 1.3; rows.forEach((r, i) => g.fillText(r, 5.5, y0 + i * big * 1.25, 89));
-  const y1 = f === 'story' ? F.bottom + 32 : H - 5; g.font = `700 3.5px ${gothic}`; g.fillText(sub, 5.5, y1, 50);
-  g.textAlign = 'right'; g.fillText('#' + HASHTAG, 94.5, y1, 40);
+  if (photo) g.drawImage(photo, 0, F.top, 100, h);
+  if (front) { const k = Math.min(front.width / 100, front.height / h), w = 100 * k, t = h * k; g.drawImage(front, (front.width - w) / 2, (front.height - t) * 0.88, w, t, 0, F.bottom, 100, H - F.bottom); } // 形に合わせて、上下を切る
+  stamp?.(g, 0, F.top, 100, h);
+  g.fillStyle = ink; g.textBaseline = 'alphabetic';
+  // 誌名。昔の雑誌の題字ふうに、左右いっぱいに並べる
+  drawTitle(g, MAGAZINE.name, 50, mid + F.size * 0.37, F.size, Math.min((87 - F.size) / Math.max(1, MAGAZINE.name.length - 1), F.size * 1.1), { color: ink, under: it.c[2], u });
+  const top = mid - F.size * 0.86, low = mid + F.size * 0.9; // 誌名の上下に、小さく号と日付、ことば
+  g.textAlign = 'left'; g.font = `700 3.6px ${gothic}`; g.fillText(`${it.h}時号`, 5.5, top); g.textAlign = 'right'; g.fillText(date, 94.5, top);
+  g.textAlign = 'center'; g.font = `800 4.6px ${min}`; g.fillText(line, 50, low, 89); g.font = `700 2.7px ${gothic}`; g.fillText(sub, 50, low + (F.up ? 4.4 : 5.2), 89);
   g.restore();
 }
 

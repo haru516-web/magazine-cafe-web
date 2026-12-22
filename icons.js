@@ -23,9 +23,12 @@ const P = {
   shutter: '<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="6" fill="currentColor"/>',
   share: '<path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M7 11H4.500v9.500h15V11H17"/>',
   save: '<path d="M12 3.500V15M7.500 11l4.500 4.500 4.500-4.500M4.500 16v4.500h15V16"/>',
+  more: '<circle cx="5" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="19" cy="12" r="1.200"/>',
   x: '<path d="M4 4l16 16M20 4 4 20M4 4h4.500L20 20h-4.500z"/>', again: '<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M20 3v5h-5"/>',
 };
+// マークの下に添える短い名前
+const SHORT = { 雑誌を読む: '読む', 席の写真を撮る: '撮る', 近くで見る: '近くで', 机の眺めに戻る: '戻る', おかわりする: 'おかわり', タバコを吸う: '吸う', 次の正時まで過ごす: '次の号へ', 席を整えなおす: '荷物', この号をもらう: 'もらう', 今回はやめる: 'やめる', 前のページ: '前へ', 次のページ: '次へ', 読むのをやめる: 'とじる', 席に戻る: '戻る', 画像を保存: '保存', 店員を呼んで注文する: '注文する', 準備できた: 'これでいい', ほかにできること: 'ほか' };
 export function icon(button, name, label) {
   if (name instanceof HTMLElement) button.replaceChildren(name); else button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${P[name]}</svg>`;
-  button.classList.add('icon'); button.setAttribute('aria-label', label); button.dataset.tip = label; return button;
+  button.classList.add('icon'); button.setAttribute('aria-label', label); button.dataset.tip = label; button.dataset.short = SHORT[label] ?? label; return button;
 }

@@ -7,7 +7,7 @@ import { icon } from './icons.js';
 const $ = (s) => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const want = new URLSearchParams(location.search).get('i'), it = ISSUES.find((x) => x.h === +want) ?? ISSUES[4], root = document.documentElement.style;
 ['--g', '--k', '--a'].forEach((n, i) => root.setProperty(n, it.c[i]));
-document.title = `${it.h}時号 ${it.topic.join('')}｜一時間ごとに雑誌が生まれる喫茶店`;
+document.title = `${it.h}時号 ${it.topic.join('')}｜最後の砦`;
 const cover = (c, x) => { drawCover(c.getContext('2d'), c.width, c.height, x, { name: MAGAZINE.name }); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${x.h}時号の表紙。${x.topic.join('')}`); };
 $('#text').append(el('h1', {}, it.topic[0], el('br'), it.topic[1]), el('p', { className: 'lead', textContent: it.lead }), ...ARTICLES[it.h].map((t) => el('p', { textContent: t })));
 $('#note').textContent = `これは見本の記事です。一冊まるごとの販売（${MAGAZINE.price}円の予定）は、ただいま準備中です。`;

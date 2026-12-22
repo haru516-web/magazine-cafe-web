@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>一時間ごとに雑誌が生まれる喫茶店</title>
-<meta name="description" content="正時になると、新しい雑誌が席に届く喫茶店。ネットの席に座って、最新号を読んで、自分の席を表紙みたいな写真に残せます。">
-<meta property="og:title" content="一時間ごとに雑誌が生まれる喫茶店">
+<title>最後の砦｜一時間ごとに雑誌が生まれる喫茶店</title>
+<meta name="description" content="正時になると、新しい雑誌が席に届く喫茶店「最後の砦」。ネットの席に座って、最新号を読んで、自分の席を三分割の写真に残せます。">
+<meta property="og:title" content="最後の砦｜一時間ごとに雑誌が生まれる喫茶店">
 <meta property="og:description" content="正時になると、新しい雑誌が席に届く。あなたなら、どの席で、何を飲みながら読む？">
 <meta property="og:image" content="https://haru516-web.github.io/magazine-cafe-web/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kaisei+Tokumin:wght@800&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script>{ let seen = 0; try { seen = sessionStorage.getItem("splash"); } catch {} const again = performance.getEntriesByType("navigation")[0]?.type === "reload", force = again || /[?&]splash/.test(location.search); if ((force || (!seen && !location.hash)) && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("splash"); history.scrollRestoration = "manual"; if (again && location.hash) history.replaceState(null, "", location.pathname + location.search); window.splashGuard = setTimeout(() => document.documentElement.classList.remove("splash"), 9000); } }</script>
@@ -20,80 +20,50 @@
 <div id="splash"></div>
 <header class="hero">
   <div class="field">
-    <p class="mast"><b data-name>毎時発行の喫茶店</b><span id="next"></span></p>
+    <p class="mast"><b data-name>最後の砦</b><span id="next"></span></p>
     <h1>一時間ごとに、<br>雑誌が生まれる<br>喫茶店。</h1>
-    <p class="lede">コーヒーを頼んで、席につく。時計が次の正時をさすと、さっきまでこの世になかった一冊が、あなたの席までやってきます。街にはまだない店ですが、ネットの席なら、いま座れます。</p>
-    <nav><a data-visit href="visit.html">店に入る</a><a href="#read">いまの号を読む</a></nav>
+    <p class="lede">街にはまだない店ですが、ネットの席なら、いま座れます。</p>
+    <nav aria-label="どちらにしますか"><a data-visit href="visit.html"><b>店に入る</b><span>席に座って、注文して、撮る</span></a><a href="#read"><b>雑誌だけ読む</b><span>入らずに、すぐ読める</span></a></nav>
   </div>
   <div class="photo"><img src="assets/hero.jpg" alt="深い赤のいすと木の内装の喫茶店。奥の棚に色とりどりの号が並び、客が雑誌を読んでいる（完成イメージ）" width="2400" height="1350"><canvas id="steam" width="160" height="320" aria-hidden="true"></canvas></div>
   <div id="stack"><canvas id="oldCover" width="840" height="1188" aria-hidden="true"></canvas><canvas id="heroCover" width="840" height="1188" role="img"></canvas></div>
 </header>
 
 <main>
-<section class="day" id="day" aria-label="店の一日">
-  <div class="view" id="dayView">
-    <canvas id="wood" aria-hidden="true"></canvas><div class="beam" aria-hidden="true"><i></i></div>
-    <div id="things" aria-hidden="true"></div><div id="pile"></div><div class="lamp" aria-hidden="true"></div>
-    <div class="nowbox"><h2>一日で、十一冊。</h2><b id="dayClock">10:00</b><p id="dayMood"></p><button type="button" id="dayRead">10時号を読む</button></div>
-    <div class="hours" id="rack" role="group" aria-label="時刻を選ぶ"></div>
-  </div>
-</section>
-
 <section class="read" id="read">
-  <div class="rhead"><h2>興味のあることは、もう検索できる。<br>ここで出会うのは、<span class="nb">その一歩となり。</span></h2>
-    <p>雑誌は、その時間の店の空気から生まれます。<b id="hourName"></b>の店は「<span id="mood"></span>」。そこから、こんな一冊になりました。</p></div>
+  <div class="rhead"><h2>店に入らなくても、読めます。</h2><p>10時から20時まで、一時間ごとにちがう号です。読みたい時間を押してください。</p></div>
+  <div class="pick" id="pick" role="group" aria-label="何時号を読むか"></div>
   <div class="spread">
     <div class="pl"><canvas id="art" width="900" height="900" aria-hidden="true"></canvas><p id="tag"></p></div>
     <article class="pr" id="article" tabindex="0"></article>
   </div>
-  <div class="after">
-    <p>これは見本の記事です。実際の一冊は、30分ほどでゆっくり読みきれる量になります。サイトの上で読める形での販売（500円の予定）を、ただいま準備中です。</p>
-    <div class="btns"><a id="buy" href="read.html">試し読みページをひらく</a><a class="line" data-visit href="visit.html">この号を、店の席で読む</a></div>
-  </div>
+  <div class="after"><p>見本の記事です。一冊まるごとの販売（500円の予定）は、準備中です。</p><div class="btns"><a id="buy" href="read.html">大きな文字で読む</a><button type="button" class="line" id="tell">この号を友だちに教える</button></div><p id="tellNote" role="status"></p></div>
 </section>
 
 <section class="seat" id="seat">
-  <div class="shead2"><h2>あなたなら、どの席で、<br>何を飲みながら読む？</h2>
-    <p>席、飲みもの、食べもの、机に置くもの。好みにそろえて撮ると、あなたの席がその時間の号の表紙になります。</p></div>
+  <h2>気になる机から、店に入る。</h2>
   <ul class="styles">
-    <li><a href="visit.html?style=reader&h=18"><img src="assets/style_reader.jpg" alt="18時号の表紙。窓ぎわの席でコーヒーとショートケーキ、ひらいた雑誌" width="720" height="1280" loading="lazy"><b>じっくり読む派</b></a></li>
-    <li><a href="visit.html?style=work&h=11"><img src="assets/style_work.jpg" alt="11時号の表紙。カウンター前の席でコーヒーとパソコン" width="720" height="1280" loading="lazy"><b>作業のふり派</b></a></li>
-    <li><a href="visit.html?style=treat&h=16"><img src="assets/style_treat.jpg" alt="16時号の表紙。窓ぎわの奥の席でメロンソーダとショートケーキ" width="720" height="1280" loading="lazy"><b>ごほうび派</b></a></li>
-    <li><a href="visit.html?style=toast&h=10"><img src="assets/style_toast.jpg" alt="10時号の表紙。窓ぎわの席でオレンジジュースとトースト、ノート" width="720" height="1280" loading="lazy"><b>ノートに写す派</b></a></li>
+    <li><a href="visit.html?style=glitter&h=14"><img src="assets/style_glitter.jpg" alt="三分割の写真。ヒョウ柄のマットに、ピンクのガラケーとデジカメ、カーラー、シュシュ、いちごパフェとピンクのクリームソーダ" width="720" height="1280" loading="lazy"><b>盛れるまで</b></a></li>
+    <li><a href="visit.html?style=exam&h=17"><img src="assets/style_exam.jpg" alt="三分割の写真。ふせんだらけの過去問集とひらいたノート、チェッカー柄のペンケース、デジタル時計、アイスカフェラテ" width="720" height="1280" loading="lazy"><b>あと一問</b></a></li>
+    <li><a href="visit.html?style=deadline&h=20"><img src="assets/style_deadline.jpg" alt="三分割の写真。黒いパソコンとくるくるの充電コード、キャラメル、たまごサンドとコーヒー" width="720" height="1280" loading="lazy"><b>あと二杯</b></a></li>
+    <li><a href="visit.html?style=track&h=11"><img src="assets/style_track.jpg" alt="三分割の写真。ふたのひらいたCDプレーヤーとオレンジのヘッドホン、がま口、ホットドッグと青いクリームソーダ" width="720" height="1280" loading="lazy"><b>最後の曲まで</b></a></li>
+    <li><a href="visit.html?style=matinee&h=18"><img src="assets/style_matinee.jpg" alt="三分割の写真。映画の半券が二枚、懐中時計とべっこうのめがね、モンブランとウインナーコーヒー" width="720" height="1280" loading="lazy"><b>半券の余韻</b></a></li>
+    <li><a href="visit.html?style=yellow&h=10"><img src="assets/style_yellow.jpg" alt="三分割の写真。黄色い水玉のマットに、モビーと星柄のスマホ、オムライスとプリン、ミックスジュース" width="720" height="1280" loading="lazy"><b>黄色だらけ</b></a></li>
   </ul>
-  <div class="btns"><a data-visit href="visit.html">自分の席をつくって撮る</a></div>
-</section>
-
-<section class="store" id="store">
-  <div class="shead"><h2>店の中を、歩いてみる。</h2><p>行きたい場所を押すと、そこまで歩きます。時間を進めると、棚に一冊ずつ増えていきます。</p></div>
-  <div id="stage">
-    <div id="load"><p hidden>店を開けています</p><div class="bar" hidden><i></i></div><button type="button" id="enter">店内を見わたす</button><small id="heavy">3Dを読み込みます（約15MB）</small></div>
-    <div id="bubble" hidden></div>
-    <ul id="tip"><li><b>ドラッグ</b>見まわす</li><li><b>行きたい場所を押す</b>歩く</li><li class="m"><b>ホイール</b>前と後ろへ</li><li class="t"><b>2本の指</b>前と後ろへ<small>（大きく見るとき）</small></li></ul>
-    <button id="full" type="button">大きく見る</button>
-    <div class="views" id="views" aria-label="場所へすぐに移る"></div>
-    <div class="panel"><canvas id="now" width="420" height="594" role="img"></canvas><div><b id="clock">14:00</b><p id="phase"></p><p id="ptext"></p></div></div>
-    <div class="time"><button id="play" aria-label="一時停止">一時停止</button><input id="t" type="range" min="0" max="10.99" step="0.01" value="4" aria-label="時刻"><div class="ticks" aria-hidden="true"></div></div>
-  </div>
-</section>
-
-<section class="flow">
-  <h2>店ができたら、こんな一時間。</h2>
-  <div class="essay" id="essay"></div>
 </section>
 
 <section class="wish" id="wish">
   <img src="assets/counter.jpg" alt="古いレジと、サイフォンの並ぶ木のカウンター（完成イメージ）" loading="lazy" width="2400" height="1600">
   <div>
     <h2>この店は、まだ<br>街のどこにもありません。</h2>
-    <p>一時間に一冊、雑誌が生まれる喫茶店。ほんとうにあったら行きたい、と思ったら、だれかに話してみてください。その声が、店をひらくための後押しになります。</p>
+    <p>ほんとうにあったら行きたい、と思ったら、だれかに話してみてください。その声が、店をひらく後押しになります。</p>
     <div class="btns"><button type="button" id="wishX">「行ってみたい」とXで伝える</button><button type="button" id="wishSend" class="line">友だちに教える</button></div>
     <p id="wishNote" role="status"></p>
   </div>
 </section>
 </main>
 <footer><p id="foot"></p><p>店内の画像と3Dは完成イメージ、各号と記事は見本です。3D素材：Poly Haven、MakeHuman（いずれもCC0）。タイプライターの音：<a href="https://freesound.org/people/juskiddink/sounds/75105/">juskiddink「Old typewriter」</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>、一打ずつに切り分けて使用）、supersupernator（CC0）</p></footer>
-<button type="button" id="musicBtn"></button><button type="button" id="sound"></button>
+<div id="goin" inert><a data-visit href="visit.html">店に入る</a><a href="#read">雑誌だけ読む</a></div><button type="button" id="sound"></button>
 <script type="module" src="main.js"></script>
 </body>
 </html>

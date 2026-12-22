@@ -2,11 +2,10 @@ import { MAGAZINE, ISSUES, HASHTAG } from './config.js';
 import { drawCover, drawArt, fontsReady } from './covers.js';
 import { ARTICLES } from './articles.js';
 import { siteUrl, postToX } from './share.js';
-import { createDay } from './day.js';
 import { type, prepare, finish, typeOnView, tapToFinish, play, soundButton, calm } from './type.js';
 import { icon } from './icons.js';
 import { splash } from './splash.js';
-import { music, musicButton } from './sound.js';
+import { music } from './sound.js';
 const $ = (s) => document.querySelector(s);
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const OPEN = 10, LAST = 20;
@@ -14,63 +13,52 @@ const today = new Date(), date = `${today.getMonth() + 1}月${today.getDate()}�
 const cover = (c, i) => { drawCover(c.getContext('2d'), c.width, c.height, ISSUES[i], { name: MAGAZINE.name, date }); c.setAttribute('aria-label', `${ISSUES[i].h}時号の表紙。${ISSUES[i].topic.join('')}`); };
 
 // 号を切り替えると、ページ全体の色と、読める記事が変わる
-let cur = -1, picked = false, homeIssue = 4, day = null, reading = false; const listeners = [];
+let cur = -1, picked = false, reading = false;
 function setIssue(i, from) {
   if (i === cur) return; cur = i;
   const it = ISSUES[i], r = document.documentElement.style;
   r.setProperty('--g', it.c[0]); r.setProperty('--k', it.c[1]); r.setProperty('--a', it.c[2]);
-  $('#hourName').textContent = `${it.h}時`; $('#mood').textContent = it.mood; $('#tag').textContent = `${it.h}時号　特集`;
+  $('#tag').textContent = `${it.h}時号　特集`;
   $('#article').replaceChildren(el('h3', {}, it.topic[0], el('br'), it.topic[1]), ...ARTICLES[it.h].map((t) => el('p', { textContent: t }))); $('#article').scrollLeft = 0;
   const g = $('#art').getContext('2d'); g.setTransform(9, 0, 0, 9, 0, 0); g.clearRect(0, 0, 100, 100); drawArt(g, it.h, it.c);
   $('#buy').href = `read.html?i=${it.h}`;
   document.querySelectorAll('[data-visit]').forEach((a) => (a.href = `visit.html?h=${it.h}`));
+  document.querySelectorAll('#pick button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   if (from !== 'paint' && from !== 'first') { $('#oldCover').getContext('2d').drawImage($('#heroCover'), 0, 0); if (!calm) { const h = $('#heroCover'); h.classList.remove('drop'); void h.offsetWidth; h.classList.add('drop'); if (scrollY < innerHeight * 0.7) setTimeout(() => play('drop'), 300); } } else cover($('#oldCover'), i);
-  cover($('#heroCover'), i); cover($('#now'), i); arm();
-  listeners.forEach((f) => f(i, from));
+  cover($('#heroCover'), i); arm();
 }
-const onIssue = (f) => listeners.push(f);
 const clockIssue = () => { const h = new Date().getHours(); return h < OPEN || h > LAST ? 4 : h - OPEN; };
 
 function countdown() {
   const n = new Date(), h = n.getHours(), s = 3600 - n.getMinutes() * 60 - n.getSeconds(), z = (v) => String(v).padStart(2, '0');
   $('#next').textContent = h < OPEN ? '次の号は 10時' : h >= LAST ? '次の号は あすの10時' : `${h + 1}時号まで ${z(Math.floor(s / 60))}:${z(s % 60)}`;
-  if (!picked && h >= OPEN && h <= LAST) { homeIssue = h - OPEN; if (!day?.on) setIssue(homeIssue, 'clock'); }
+  if (!picked && h >= OPEN && h <= LAST) setIssue(h - OPEN, 'clock');
 }
 
-const paint = () => { day?.paint(); const c = Math.max(cur, 0); cur = -1; setIssue(c, 'paint'); };
+const paint = () => { const c = Math.max(cur, 0); cur = -1; setIssue(c, 'paint'); };
 
-[['13:52', 'table', '並ぶあいだに、最新号の冒頭を。', '待っているあいだは、最初の数ページを読めます。続きが気になったら、席で。'],
- ['14:00', 'staff', '新しい号が、席にやってくる。', '正時になると、店員が刷りたての号を持って席を回ります。買うかどうかは自由です。'],
- ['14:05', 'sofa', 'コーヒー一杯分の、寄り道。', '30分ほどで読みきれる一冊。となりの席の人も、同じ号を開いているかもしれません。'],
- ['14:40', 'shelf', '帰りぎわ、棚の前で足が止まる。', 'レジの後ろには、今日の号と今月の号、人気の号。読みのがした時間も、持って帰れます。']]
-  .forEach(([t, f, h, d]) => $('#essay').append(el('figure', {}, el('img', { src: `assets/${f}.jpg`, alt: '完成イメージ。' + h, loading: 'lazy' }), el('figcaption', {}, el('b', { textContent: t }), el('h3', { textContent: h }), el('p', { textContent: d })))));
-
-const wish = '1時間ごとに雑誌が生まれる喫茶店、ほんとうにあったら行ってみたい。';
+$('#pick').append(...ISSUES.map((it, i) => { const b = el('button', { type: 'button', textContent: it.h, onclick: () => { picked = true; if (i !== cur) play('page'); setIssue(i, 'pick'); } }); b.setAttribute('aria-label', `${it.h}時号　${it.topic.join('')}`); b.style.setProperty('--c', it.c[0]); b.style.setProperty('--d', it.c[1]); return b; }));
+const wish = '1時間ごとに雑誌が生まれる喫茶店「最後の砦」、ほんとうにあったら行ってみたい。';
 $('#wishX').onclick = () => postToX(wish, siteUrl());
-$('#wishSend').onclick = async () => {
-  const url = siteUrl() || location.href;
-  try { if (navigator.share) await navigator.share({ title: document.title, text: wish, url }); else { await navigator.clipboard.writeText(`${wish} ${url}`); $('#wishNote').textContent = '文とリンクをコピーしました。'; } } catch (e) { if (e.name !== 'AbortError') $('#wishNote').textContent = 'コピーできませんでした。このページのURLを送ってください。'; }
+const tellOf = (text, link, note) => async () => {
+  const url = link(siteUrl() || location.href), wish = text();
+  try { if (navigator.share) await navigator.share({ title: document.title, text: wish, url }); else { await navigator.clipboard.writeText(`${wish} ${url}`); note.textContent = '文とリンクをコピーしました。'; } } catch (e) { if (e.name !== 'AbortError') note.textContent = 'コピーできませんでした。このページのURLを送ってください。'; }
 };
-$('.ticks').append(...ISSUES.map((i) => el('span', { textContent: i.h })));
+$('#wishSend').onclick = tellOf(() => wish, (u) => u, $('#wishNote'));
+$('#tell').onclick = tellOf(() => `${ISSUES[cur].h}時号「${ISSUES[cur].topic.join('')}」 喫茶店「${MAGAZINE.name}」の雑誌です。`, (u) => new URL(`read.html?i=${ISSUES[cur].h}`, u).href, $('#tellNote'));
 if (MAGAZINE.name) document.querySelectorAll('[data-name]').forEach((e) => (e.textContent = MAGAZINE.name));
-$('#foot').textContent = `${MAGAZINE.name || '誌名と店名は、ただいま考え中です。'}　#${HASHTAG}`;
+$('#foot').textContent = `${MAGAZINE.name}　#${HASHTAG}`;
 // 記事は、見えてから一文字ずつ打たれていく。押すと残りが全部出る
 function arm() { const a = $('#article'); if (calm) return; prepare(a); if (reading) write(); }
 function write() { const a = $('#article'); let held = false; a.onwheel = a.ontouchmove = () => (held = true); type(a, { cps: 26, grow: 0.018, sound: 0.8, end: 'ding', follow: (s) => { if (held || a.scrollWidth <= a.clientWidth) return; const r = s.getBoundingClientRect(), q = a.getBoundingClientRect(); if (r.left < q.left + 40) a.scrollLeft -= q.width * 0.5; } }); }
 tapToFinish($('#article')); new IntersectionObserver((e) => { const on = e.at(-1).isIntersecting; if (on && !reading) { reading = true; write(); } else if (!on && reading) { reading = false; finish($('#article')); } }, { threshold: 0.25 }).observe($('.spread'));
-const readIt = (i) => { picked = true; homeIssue = i; setIssue(i, 'pick'); $('#read').scrollIntoView({ behavior: 'instant' }); };
-document.querySelector('nav a[href="#read"]').onclick = (e) => { e.preventDefault(); $('#read').scrollIntoView({ behavior: 'instant' }); };
+document.querySelectorAll('a[href="#read"]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); $('#read').scrollIntoView({ behavior: 'instant' }); }));
 
-homeIssue = clockIssue(); setIssue(homeIssue, 'first'); day = createDay({ issues: ISSUES, cover, setIssue: (i) => setIssue(i, 'day'), home: () => setIssue(homeIssue, 'home'), read: readIt }); countdown(); setInterval(countdown, 1000); paint(); fontsReady().then(paint);
-
-// 3Dは大きいので、押してから読み込む
-$('#enter').onclick = () => {
-  $('#enter').hidden = $('#heavy').hidden = true; $('#load p').hidden = $('.bar').hidden = false;
-  import('./cafe3d.js').then((m) => m.start({ setIssue: (i) => { picked = true; homeIssue = i; setIssue(i, '3d'); }, onIssue, first: cur, date })).catch((err) => { console.error(err); $('#load p').textContent = '3Dを表示できませんでした。再読み込みしてください。'; $('#stage').classList.add('failed'); });
-};
+setIssue(clockIssue(), 'first'); countdown(); setInterval(countdown, 1000); paint(); fontsReady().then(paint);
+// 入り口のボタンは、見えなくなったら下についてくる
+{ const go = $('#goin'), seen = new Set(), o = new IntersectionObserver((e) => { e.forEach((x) => (x.isIntersecting ? seen.add(x.target) : seen.delete(x.target))); const on = !seen.size; go.classList.toggle('on', on); go.inert = !on; }); [$('nav'), $('#read'), $('.wish')].forEach((n) => o.observe(n)); }
 
 /* ---- 動き ---- */
-musicButton($('#musicBtn'), (b, on) => { icon(b, 'music', on ? '音楽を止める' : '音楽を流す'); b.classList.toggle('off', !on); });
 soundButton($('#sound'), (b, on) => icon(b, on ? 'sound' : 'mute', on ? '音を消す' : '音を出す'));
 { // 見出しが打たれ、つづけて書き出しが出る
   const h = document.querySelector('h1'), l = $('.lede'); h.classList.add('big'); prepare(h); prepare(l); splash(ISSUES, { name: MAGAZINE.name, date }).then((came) => { music(0.5); if (came) { const c = $('#heroCover'); c.classList.remove('drop'); void c.offsetWidth; c.classList.add('drop'); play('drop', { at: 0.4 }); } return Promise.race([fontsReady(), new Promise((ok) => setTimeout(ok, 1200))]); }).then(() => type(h, { cps: 9, end: 'ding' })).then(() => type(l, { cps: 48, sound: 0.45 }));
@@ -78,8 +66,7 @@ soundButton($('#sound'), (b, on) => icon(b, on ? 'sound' : 'mute', on ? '音を�
   h.onclick = l.onclick = () => { finish(h); finish(l); };
 }
 for (const h of document.querySelectorAll('main h2')) typeOnView(h, { cps: 20, sound: 0.9 }, 0.6);
-for (const f of document.querySelectorAll('.essay b')) typeOnView(f, { cps: 7, sound: 1 }, 1);
-for (const li of document.querySelectorAll('.styles li')) { if (calm) break; li.classList.add('wait'); const o = new IntersectionObserver((e) => { if (!e[0].isIntersecting && e[0].boundingClientRect.top > 0) return; o.disconnect(); const k = [...li.parentElement.children].indexOf(li); setTimeout(() => { li.classList.remove('wait'); setTimeout(() => play('drop', 1), 260); }, k * 170); }, { threshold: 0.2 }); o.observe(li); }
+for (const li of document.querySelectorAll('.styles li')) { if (calm) break; li.classList.add('wait'); const o = new IntersectionObserver((e) => { if (!e[0].isIntersecting && e[0].boundingClientRect.top > 0) return; o.disconnect(); const k = [...li.parentElement.children].indexOf(li); setTimeout(() => { li.classList.remove('wait'); setTimeout(() => play('drop', 1), 260); }, k * 170); }, { threshold: 0.2 }); o.observe(li.parentElement); }
 
 // 表紙は、指した所が持ち上がる。写真は、ほんの少し奥行きがずれる
 if (!calm && matchMedia('(hover: hover)').matches) {

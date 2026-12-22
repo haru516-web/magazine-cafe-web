@@ -210,7 +210,7 @@ export async function start({ setIssue, onIssue, first, date, game }) {
     g.font = '400 82px "Dela Gothic One"'; g.fillText(it.h + '時号', w / 2, h * 0.75); g.font = '800 34px "Shippori Mincho B1"'; g.fillText('ただいま発売中', w / 2, h * 0.84); g.font = '700 30px "Zen Kaku Gothic New"'; g.fillText(`一冊 ${MAGAZINE.price}円`, w / 2, h * 0.92); tt.needsUpdate = true; }
   draw(Math.floor(t));
   const walkStaff = (mv, dt) => { walk.weight += (mv - walk.weight) * (1 - Math.exp(-dt * 8)); idle.weight = 1 - walk.weight; mixer.update(dt); };
-  const act = await game?.({ mirror: { mir: mu, mres: ms }, inside: cafe.scene, setLens, tone: grade.uniforms.tone.value, lensWin, lensThumbs: (...a) => lensThumbs(...a), snap: (...a) => snap(...a), THREE, scene, camera, renderer, stage, gl, todays, staff: sp, fan, walkStaff, drawHour: (i) => { draw(i); todays.forEach((o, k) => (o.visible = k <= i)); } });
+  const act = await game?.({ mirror: { mir: mu, mres: ms }, inside: cafe.scene, setLens, tone: grade.uniforms.tone.value, lensWin, develop: (...a) => develop(...a), lensThumbs: (...a) => lensThumbs(...a), snap: (...a) => snap(...a), THREE, scene, camera, renderer, stage, gl, todays, staff: sp, fan, walkStaff, drawHour: (i) => { draw(i); todays.forEach((o, k) => (o.visible = k <= i)); } });
 
   function tick(dt) {
     if (playing) t = (t + dt / HOUR) % (LAST - OPEN + 1);
@@ -240,12 +240,14 @@ export async function start({ setIssue, onIssue, first, date, game }) {
     camera.clearViewOffset(); camera.fov = fov; renderer.setPixelRatio(1); sizeTo(w, h); paint(0); out.getContext('2d').drawImage(renderer.domElement, 0, 0, w, h);
     camera.fov = old; renderer.setPixelRatio(pr); resize(); return out;
   }
-  // いまの景色に、それぞれのフィルターをかけた小さな見本をつくる
-  function lensThumbs(ids, size = 132) {
-    const on = lens.enabled; lens.enabled = false; const base = snap(size * 2, size * 2, 46); lens.enabled = on; const tx = new THREE.CanvasTexture(base), rt = new THREE.WebGLRenderTarget(size, size), px = new Uint8Array(size * size * 4), q = new FullScreenQuad();
-    const list = ids.map((id) => { const m = filterMaterial(id), u = m.uniforms, old = [u.tDiffuse.value, u.res.value.clone(), u.win.value.clone()], c = document.createElement('canvas'), g = (c.width = c.height = size, c.getContext('2d')), im = g.createImageData(size, size); u.tDiffuse.value = tx; u.res.value.set(size, size); u.win.value.set(0, 0, 1, 1); q.material = m; renderer.setRenderTarget(rt); q.render(renderer); renderer.readRenderTargetPixels(rt, 0, 0, size, size, px); [u.tDiffuse.value] = old; u.res.value.copy(old[1]); u.win.value.copy(old[2]); for (let y = 0; y < size; y++) im.data.set(px.subarray((size - 1 - y) * size * 4, (size - y) * size * 4), y * size * 4); g.putImageData(im, 0, 0); return c; });
-    renderer.setRenderTarget(null); tx.dispose(); rt.dispose(); q.dispose(); return list;
+  // 画像にフィルターをかける。店の外観の写真と、フィルターの見本に使う
+  function develop(src, w, h, id) {
+    const tx = new THREE.CanvasTexture(src), rt = new THREE.WebGLRenderTarget(w, h), px = new Uint8Array(w * h * 4), m = filterMaterial(id), u = m.uniforms, q = new FullScreenQuad(m), old = [u.tDiffuse.value, u.res.value.clone(), u.win.value.clone()], c = document.createElement('canvas'), g = (c.width = w, c.height = h, c.getContext('2d')), im = g.createImageData(w, h);
+    u.tDiffuse.value = tx; u.res.value.set(w, h); u.win.value.set(0, 0, 1, 1); renderer.setRenderTarget(rt); q.render(renderer); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px); renderer.setRenderTarget(null); [u.tDiffuse.value] = old; u.res.value.copy(old[1]); u.win.value.copy(old[2]);
+    for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); g.putImageData(im, 0, 0); tx.dispose(); rt.dispose(); q.dispose(); return c;
   }
+  // いまの景色に、それぞれのフィルターをかけた小さな見本をつくる
+  function lensThumbs(ids, size = 132) { const on = lens.enabled; lens.enabled = false; const base = snap(size * 2, size * 2, 46); lens.enabled = on; return ids.map((id) => develop(base, size, size, id)); }
   let lastT = performance.now(), slow = 0, n = -150, tipT = 0;
   renderer.setAnimationLoop((now) => {
     const raw = (now - lastT) / 1000, dt = Math.min(0.08, raw); lastT = now; if (!seen) return;

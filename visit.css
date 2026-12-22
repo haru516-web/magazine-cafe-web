@@ -115,3 +115,48 @@ button.link { background: none; box-shadow: none; padding: 0; text-decoration: u
 /* 物に寄って選んでいるあいだは、ほかの案内をひっこめる */
 #desk.close-up .tags, #desk.close-up .handle { display: none; } #desk.close-up .where { display: none; }
 .close-up .tabs { width: 100%; } #stage .tabs .done { margin-left: auto; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: #2b1220; color: #fff; }
+
+/* 向きと形の選択。スマホでは一段に並べる */
+.pair { display: grid; gap: 18px; } #camera #skies button { white-space: nowrap; }
+@media (min-width: 761px) { .pair { gap: 14px; } }
+@media (max-width: 760px) { .pair { display: flex; justify-content: space-between; gap: 10px; margin: 0 -8px; } .pair .row { margin: 0; padding: 3px 0; width: auto; gap: 5px; } #camera .pair button { padding: 6px 8px; font-size: 13px; } }
+
+/* いまどこか。席 → 荷物 → 注文 → 読む・撮る */
+#steps { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 1; list-style: none; padding: 0; display: flex; background: #140d09cc; color: #fff; font-size: 14px; font-weight: 700; line-height: 1; pointer-events: none; } #steps li { padding: 11px 18px; opacity: .62; white-space: nowrap; } #steps .did { opacity: 1; } #steps .did::after { content: ' ✓'; } #steps [aria-current] { opacity: 1; background: #ffd28a; color: #2b1220; }
+.shooting #steps, #stage:has(#panel.reading) #steps, #stage:has(.menu:not([hidden])) #steps { display: none; }
+
+/* 音・音楽・フィルターは、右上の一つにまとめる */
+#moreBtn { position: absolute; right: 16px; top: 12px; z-index: 5; width: 48px; height: 48px; background: #0009; color: #fff; box-shadow: none; } #moreBtn svg { stroke-width: 3; } #moreBtn::after { display: none; }
+#tools { position: absolute; right: 16px; top: 68px; z-index: 5; display: grid; background: #140d09f0; padding: 6px; } #tools[hidden] { display: none; }
+#stage #tools button { position: relative; inset: auto; width: auto; height: 48px; padding: 0 18px 0 12px; border-radius: 0; display: flex; align-items: center; gap: 12px; background: none !important; color: #fff; } #stage #tools button[hidden] { display: none; } #tools .icon::after { position: static; transform: none; opacity: 1; background: none; padding: 0; font-size: 15px; color: inherit; } #stage #tools #lensBtn.on { color: #ffd28a; } #stage #tools #musicBtn.off::before { left: 10px; right: auto; width: 32px; top: 23px; }
+.shooting #moreBtn, .shooting #tools { display: none; }
+
+/* マークの下に、短い名前を添える */
+.acts > .icon, #panel .icon:not(:has(canvas)) { margin-bottom: 23px; } .acts > .icon::after, #panel .icon:not(:has(canvas))::after { content: attr(data-short); bottom: auto; top: calc(100% + 3px); background: none; padding: 0; opacity: 1; font-size: 13px; color: var(--k); } #desk .acts > .icon::after { color: #fff; text-shadow: 0 1px 5px #000; }
+#panel div { gap: 8px 16px; } @media (max-width: 760px) { #panel div { gap: 8px 10px; } #panel:not(.reading) div { margin-inline: -8px; } } #panel.reading .icon { margin-bottom: 20px; }
+/* 次にすることは、一つだけ大きく */
+#desk #go.icon, #camera #take.icon, #stage .menu .foot .close.icon { width: auto; height: 58px; border-radius: 29px; padding: 0 28px 0 20px; margin: 0; display: inline-flex; align-items: center; gap: 10px; background: #ffd28a; color: #2b1220; } #camera #take.icon, #stage .menu .foot .close.icon { background: var(--k); color: #fff; } #camera #take.icon svg { width: 34px; height: 34px; } #desk #go.icon::after, #camera #take.icon::after, .menu .foot .close.icon::after { content: attr(data-short); position: static; transform: none; opacity: 1; background: none; padding: 0; font-size: 18px; color: inherit; text-shadow: none; } #stage .menu .foot .close.icon { text-decoration: none; } #desk .acts, #camera .acts { align-items: center; }
+
+/* まとめて出す（似合う荷物のセット） */
+.sets { width: 100%; flex-wrap: nowrap !important; } .sets > span { flex: none; } .sets .tags { flex: 1; margin: 0; padding: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } #stage .sets .tags button { background: #fffaf0; box-shadow: none; clip-path: none; border-radius: 14px; padding: 5px 12px; } #stage .sets .tags button[aria-pressed=true] { background: var(--k); }
+.camtabs { display: none; }
+@media (max-width: 760px) {
+  #steps { top: 88px; left: 16px; right: 16px; transform: none; font-size: 13px; } #steps li { flex: 1 1 auto; text-align: center; padding: 9px 4px; }
+  .camtabs { display: flex; margin: 0 -16px; border-bottom: 1px solid #2b122033; } #camera .camtabs button { flex: 1 1 auto; padding: 8px 2px 9px; font-size: 13.5px; box-shadow: none; background: none; color: var(--k); white-space: nowrap; border-bottom: 3px solid transparent; } #camera .camtabs button[aria-pressed=true] { border-bottom-color: #c8293a; }
+  #camera [data-tab]:not(.now) { display: none; } #camera { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; height: 262px; align-content: stretch; } #camera [data-tab] { align-self: center; } #camera .pair { flex-wrap: wrap; row-gap: 8px; } #camera .zoom { margin-top: 0; }
+  #camera:has(.zoom.now) { grid-template-rows: auto auto auto 1fr; } #camera .acts { align-self: end; }
+}
+.bag { margin-top: 30px; } #desk.close-up .bag { margin-top: 0; }
+#view.hold, canvas.hold { cursor: grabbing; }
+/* 行動のカード。店内が透ける、すりガラス */
+#panel { color: #fff; border-radius: 26px; padding: 16px 20px; background: linear-gradient(150deg, #ffffff2e, #ffffff0a 45%, #ffffff17), #2a141794; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); border: 1px solid #ffffff4d; box-shadow: 0 18px 50px #0007, inset 0 1px 0 #ffffff59; text-shadow: 0 1px 3px #0009; }
+#panel button { background: #ffd28a; color: #2b1220; text-shadow: none; } #panel button.sub { background: #ffffff1f; color: #fff; box-shadow: inset 0 0 0 1.5px #ffffffa6; } #panel .icon:not(:has(canvas))::after { color: #fff; text-shadow: 0 1px 3px #000c; }
+#panel button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; } #panel.reading { border-radius: 22px; padding: 10px 18px 8px; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #panel { background: #2a1417e0; } }
+@media (prefers-reduced-transparency: reduce) { #panel { background: #2a1417f2; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* 誌名の段の色 */
+.tints { display: grid; gap: 8px; min-width: 0; } .tints .row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0; padding: 0; width: 100%; min-width: 0; } .tints .row > span { flex: none; width: 2.6em; font-size: 13px; font-weight: 700; } .tints .row > div { display: flex; align-items: center; gap: 9px; overflow-x: auto; min-width: 0; padding: 5px; scrollbar-width: none; }
+#stage #camera .tints button { flex: none; white-space: nowrap; font-size: 13px; padding: 6px 10px; } #stage #camera .tints .sw { width: 34px; height: 34px; padding: 0; } .tints .own { flex: none; width: 34px; height: 34px; border-radius: 50%; padding: 5px; background: conic-gradient(#e33, #ec3, #3b5, #3bd, #54d, #d4a, #e33); cursor: pointer; } .tints .own.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--k); } .tints .own input { width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: block; }
+@media (min-width: 761px) { .tints .row { align-items: flex-start; } .tints .row > span { padding-top: 11px; } .tints .row > div { flex-wrap: wrap; } }
+@media (max-width: 760px) { #camera { height: 284px; } .tints { gap: 0; } .tints .row > div { padding: 4px 5px; } #stage #camera .tints .sw, .tints .own { width: 29px; height: 29px; } #stage #camera .tints button:not(.sw) { font-size: 12.5px; padding: 3px 9px; } }
+#camera fieldset[data-tab="色"] { min-width: 0; }
